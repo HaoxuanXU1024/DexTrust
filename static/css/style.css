@@ -341,3 +341,16 @@ footer .wrap { border-top: 1px solid var(--rule); padding-top: 22px; }
 #method-svg .mx { font-style: italic; }
 .method-cap { font-family: var(--sans); font-size: 16px; color: var(--ink-2); margin: 10px 0 0; min-height: 3.2em; max-width: 70ch; }
 @media (max-width: 640px) { .method-cap { font-size: 15px; } }
+
+/* ---------- overview video and rendered rollouts ---------- */
+.promo { padding-top: 8px; }
+.promo video { width: 100%; height: auto; display: block; aspect-ratio: 16 / 9; border-radius: 12px; background: #eef1f3; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.clip.r3 { position: relative; }
+.clip.r3 video { aspect-ratio: 1216 / 360; }
+.clip.r3 .side.l { left: 8px; }
+.clip.r3 .side.m { left: calc(40.13% + 8px); background: rgba(255,255,255,.82); color: var(--before); }
+.clip.r3 .side.r { left: calc(70.39% + 8px); background: rgba(255,255,255,.82); color: var(--after); font-weight: 600; }
+.clips.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.clip.sq video { aspect-ratio: 1; }
+@media (max-width: 760px) { .clips.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .clip.r3 .side { font-size: 10.5px; padding: 2px 6px; } }
