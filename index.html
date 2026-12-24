@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DexTrust: Learning Dexterous Manipulation from Noisy Hand–Object Estimates in Monocular Videos</title>
+  <meta name="claude:search" content="Research project page for DexTrust, a method for learning dexterous robot-hand manipulation from noisy hand and object poses estimated in a single video. Visitors rotate and scrub a 3D Wuji robot hand demo of the tactile contact gate and reward trust, browse result charts, synchronized simulation rollouts of three robot hands and real-robot videos, and copy the citation. Clean white academic project page with rose and slate-blue accents.">
+  <meta name="description" content="DexTrust learns dexterous manipulation from the noisy hand–object reference of a single monocular video: trust the wrist before contact, and the object's motion after contact.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DexTrust: Learning Dexterous Manipulation from Noisy Hand–Object Estimates in Monocular Videos">
+  <meta property="og:description" content="Trust the wrist before contact, the object's motion after. Switched by the robot's own fingertips.">
+  <meta property="og:url" content="https://haoxuanxu1024.github.io/DexTrust/">
+  <meta property="og:image" content="https://haoxuanxu1024.github.io/DexTrust/static/images/social_card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://haoxuanxu1024.github.io/DexTrust/static/images/social_card.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23c98a80'/%3E%3Crect x='16' width='16' height='32' fill='%232e78a8'/%3E%3C/svg%3E">
+  <link rel="preload" href="static/fonts/hanken-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- Fill in arxiv once the paper is live; empty shows "Paper (arXiv soon)". -->
+<script>
+  window.DEXTRUST_LINKS = { arxiv: "", code: "https://github.com/HaoxuanXU1024/DexTrust" };
+</script>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="#top">DexTrust</a>
+    <nav aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#idea">Demo</a>
+      <a href="#qualitative">Hands</a>
+      <a href="#results" class="opt">Results</a>
+      <a href="#real-world">Real world</a>
+      <a href="#citation" class="opt">Citation</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>DexTrust</h1>
+    <p class="subtitle">Learning Dexterous Manipulation from Noisy Hand–Object Estimates in Monocular Videos</p>
+    <p class="authors">
+      <a href="https://haoxuanxu1024.github.io/">Haoxuan Xu<sup>1</sup></a>
+      <a href="https://openreview.net/profile?id=~Yinghao_Liu6">Yinghao Liu<sup>2</sup></a>
+      <a href="https://afterjourney00.github.io/">Chengfeng Zhao<sup>1</sup></a>
+      <a href="https://scholar.google.com/citations?user=rrGz1usAAAAJ">Haoran Xu<sup>1</sup></a>
+      <a href="https://openreview.net/profile?id=~Yao_Sun4">Yao Sun<sup>2,†</sup></a>
+      <a href="https://ethan7899.github.io/">Liang Pan<sup>3,†</sup></a>
+      <a href="https://liuyuan-pal.github.io/">Yuan Liu<sup>1,†</sup></a>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>The Hong Kong University of Science and Technology</span>
+      <span><sup>2</sup>Harbin Institute of Technology, Shenzhen</span>
+      <span><sup>3</sup>ACE Robotics</span>
+      <span class="corr"><sup>†</sup>Corresponding authors</span>
+    </p>
+    <ul class="links">
+      <li><a class="btn" id="link-arxiv" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+        <span>Paper</span></a></li>
+      <li><a class="btn ghost" id="link-code" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span>Code</span></a></li>
+      <li><a class="btn ghost" href="#citation"><span>BibTeX</span></a></li>
+    </ul>
+  </div>
+
+  <section id="method" aria-labelledby="method-h" class="first">
+    <div class="wrap">
+      <h2 id="method-h">How DexTrust works</h2>
+      <div class="seg chips method-steps" role="group" aria-label="Method step" id="method-steps"></div>
+      <div class="method-scroll">
+        <div class="method-inner">
+<svg id="method-svg" viewBox="0 0 1375 600" role="img" aria-labelledby="method-svg-t" xmlns="http://www.w3.org/2000/svg">
+<title id="method-svg-t">DexTrust pipeline: a monocular video gives a noisy hand and object reference, retargeted to the robot hand. Training uses contact-gated reward trust, action-side bias correction and pre-contact state replay. A residual policy acts in simulation, and its fingertip forces drive the contact gate.</title>
+<defs><marker id="m-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5560"/></marker><marker id="m-arr-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f7d9c"/></marker><marker id="m-arr-t" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b88a6"/></marker></defs>
+<g id="m-frame">
+<rect x="245" y="74" width="655" height="450" rx="12" fill="#fff" stroke="#c6ced4" stroke-width="1.5"/>
+<rect x="420" y="84" width="215" height="430" rx="8" fill="#f7ecea"/><rect x="655" y="84" width="233" height="430" rx="8" fill="#e8f0f6"/>
+<text x="527" y="57" font-size="20" font-weight="700" fill="#a8645b" text-anchor="middle">Before contact</text><text x="771" y="57" font-size="20" font-weight="700" fill="#2e78a8" text-anchor="middle">After contact</text>
+<line x1="428" x2="627" y1="224" y2="224" stroke="#d3c3bf" stroke-dasharray="6 5"/><line x1="663" x2="880" y1="224" y2="224" stroke="#c2d1dc" stroke-dasharray="6 5"/>
+<line x1="428" x2="627" y1="364" y2="364" stroke="#d3c3bf" stroke-dasharray="6 5"/><line x1="663" x2="880" y1="364" y2="364" stroke="#c2d1dc" stroke-dasharray="6 5"/>
+<line x1="250" x2="290" y1="555" y2="555" stroke="#4a5560" stroke-width="1.6" stroke-dasharray="6 5"/><text x="300" y="560" font-size="13" font-weight="400" fill="#75828c">Training only</text>
+<line x1="250" x2="290" y1="578" y2="578" stroke="#4a5560" stroke-width="1.6"/><text x="300" y="583" font-size="13" font-weight="400" fill="#75828c">Every step</text>
+</g>
+<g id="m-ref">
+<rect x="15" y="54" width="195" height="512" rx="10" fill="#eef3ec" stroke="#a9bfa3" stroke-width="1.5"/>
+<text x="112" y="40" font-size="18" font-weight="700" fill="#5f8458" text-anchor="middle">Reference generation</text>
+<g id="m-f0"><rect x="30" y="60" width="125" height="86" fill="#1b1f22"/><image id="" href="static/method/m0.webp" x="31.5" y="62" width="122" height="82" preserveAspectRatio="xMidYMid meet"/></g>
+<g id="m-f1"><rect x="41" y="67" width="125" height="86" fill="#1b1f22"/><image id="" href="static/method/m1.webp" x="42.5" y="69" width="122" height="82" preserveAspectRatio="xMidYMid meet"/></g>
+<g id="m-f2"><rect x="51" y="72" width="125" height="86" fill="#1b1f22"/><image id="" href="static/method/m2.webp" x="52.5" y="74" width="122" height="82" preserveAspectRatio="xMidYMid meet"/></g>
+<g id="m-f3"><rect x="60" y="79" width="125" height="86" fill="#1b1f22"/><image id="" href="static/method/m3.webp" x="61.5" y="81" width="122" height="82" preserveAspectRatio="xMidYMid meet"/></g>
+<g id="m-pill"><path d="M112,168 V181" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><rect x="30" y="184" width="165" height="27" rx="13.5" fill="#fff" stroke="#a9bfa3" stroke-width="1.3"/><text x="112" y="202.5" font-size="14.5" font-weight="500" fill="#1d2830" text-anchor="middle">HaMeR + MegaPose</text><path d="M112,212 V228" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/></g>
+<g id="m-noisy"><image id="" href="static/method/m4.webp" x="64" y="232" width="96" height="110" preserveAspectRatio="xMidYMid meet"/><text x="112" y="362" font-size="17" font-weight="700" fill="#1d2830" text-anchor="middle">Noisy reference</text></g>
+<g id="m-retarget"><path d="M112,374 V408" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><text x="122" y="396" font-size="14" font-weight="400" fill="#75828c">Retarget</text></g>
+<g id="m-robot"><image id="" href="static/method/m5.webp" x="55" y="412" width="114" height="115" preserveAspectRatio="xMidYMid meet"/><text x="112" y="550" font-size="17" font-weight="700" fill="#1d2830" text-anchor="middle">Robot reference</text></g>
+</g>
+<g id="m-ref-out"><path d="M210,299 H228" fill="none" stroke="#4a5560" stroke-width="1.6"/><path d="M228,149 V449" fill="none" stroke="#4a5560" stroke-width="1.6"/><path d="M228,149 H243" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><path d="M228,299 H243" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><path d="M228,449 H243" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/></g>
+<g id="m-trust">
+<text x="260" y="124" font-size="17" font-weight="700" fill="#1d2830">Contact-gated</text><text x="260" y="146" font-size="17" font-weight="700" fill="#1d2830">reward trust</text>
+<text class="mf" x="260" y="186" font-size="15.5" fill="#1d2830"><tspan class="mx">r</tspan><tspan dy="4.65" font-size="0.72em">t</tspan><tspan dy="-4.65"> = </tspan><tspan id="fpre1">(1 − </tspan><tspan class="mx" id="fpre2">c</tspan><tspan dy="4.65" font-size="0.72em" id="fpre3">t</tspan><tspan dy="-4.65" id="fpre4">) </tspan><tspan class="mx" id="fpre5">r</tspan><tspan dy="-6.51" font-size="0.72em" id="fpre6">pre</tspan><tspan dy="6.51"> + </tspan><tspan class="mx" id="fpost1">c</tspan><tspan dy="4.65" font-size="0.72em" id="fpost2">t</tspan><tspan dy="-4.65" id="fpost3"> </tspan><tspan class="mx" id="fpost4">r</tspan><tspan dy="-6.51" font-size="0.72em" id="fpost5">post</tspan></text>
+<g id="m-ct"><rect id="m-ct-bg" x="258" y="197" width="66" height="20" rx="10" fill="#eef1f3"/><text class="mf" x="291" y="211.5" font-size="12.5" fill="#1d2830" text-anchor="middle"><tspan class="mx">c</tspan><tspan dy="3.75" font-size="0.72em">t</tspan><tspan dy="-3.75"> = </tspan><tspan id="m-ct-v">0</tspan></text></g>
+<image id="m-i6" href="static/method/m6.webp" x="481" y="94" width="93" height="115" preserveAspectRatio="xMidYMid meet"/>
+<image id="m-i7" href="static/method/m7.webp" x="680" y="94" width="115" height="115" preserveAspectRatio="xMidYMid meet"/>
+<g id="m-contact-key"><circle cx="813" cy="107" r="5" fill="#f0a830" stroke="#fff" stroke-width="1.5"/><text x="823" y="112" font-size="13" font-weight="400" fill="#75828c">Contact</text></g>
+<g id="m-trend"><path id="m-trend-p" d="M830,174 L866,148" stroke="#5b88a6" stroke-width="7" stroke-linecap="round" marker-end="url(#m-arr-t)"/><text x="860" y="198" font-size="13" font-weight="400" fill="#75828c" text-anchor="middle">Motion trend</text></g>
+</g>
+<g id="m-bias">
+<text x="260" y="274" font-size="17" font-weight="700" fill="#1d2830">Action-side</text><text x="260" y="296" font-size="17" font-weight="700" fill="#1d2830">bias correction</text>
+<text class="mf" x="260" y="338" font-size="14" fill="#1d2830"><tspan class="mx" font-weight="700">b</tspan><tspan dy="-5.88" font-size="0.72em">p</tspan><tspan dy="10.08" dx="-5.24" font-size="0.72em">t</tspan><tspan dy="-4.20"> = </tspan><tspan class="mx">ρ</tspan><tspan > </tspan><tspan class="mx" font-weight="700">b</tspan><tspan dy="-5.88" font-size="0.72em">p</tspan><tspan dy="10.08" dx="-5.24" font-size="0.72em">t−1</tspan><tspan dy="-4.20"> + </tspan><tspan class="mx">κ</tspan><tspan dy="4.20" font-size="0.72em">t</tspan><tspan dy="-4.20"> (</tspan><tspan class="mx" font-weight="700">z</tspan><tspan dy="4.20" font-size="0.72em">t</tspan><tspan dy="-4.20"> − </tspan><tspan class="mx">ρ</tspan><tspan > </tspan><tspan class="mx" font-weight="700">b</tspan><tspan dy="-5.88" font-size="0.72em">p</tspan><tspan dy="10.08" dx="-5.24" font-size="0.72em">t−1</tspan><tspan dy="-4.20">)</tspan></text>
+<image id="m-i8" href="static/method/m8.webp" x="474" y="262" width="155" height="91" preserveAspectRatio="xMidYMid meet"/>
+<g id="m-cam"><rect x="428" y="301" width="30" height="22" rx="3" fill="#5c6670"/><polygon points="458,312 470,302 470,322" fill="#5c6670"/></g>
+<path id="m-ray" d="M470,312 H603" stroke="#555f68" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<path id="m-dbl" d="M538,312 H572" stroke="#4f7d9c" stroke-width="2.6" fill="none" marker-start="url(#m-arr-b)" marker-end="url(#m-arr-b)"/>
+<text x="500" y="272" font-size="13" font-weight="400" fill="#75828c" text-anchor="middle">True</text><text x="596" y="272" font-size="13" font-weight="700" fill="#2e78a8" text-anchor="middle">Estimate</text>
+<g id="m-i9g"><image id="m-i9" href="static/method/m9.webp" x="690" y="246" width="160" height="110" preserveAspectRatio="xMidYMid meet"/><path d="M748,259 L767,266" stroke="#4f7d9c" stroke-width="3" fill="none" marker-end="url(#m-arr-b)"/></g>
+</g>
+<g id="m-replay">
+<text x="260" y="424" font-size="17" font-weight="700" fill="#1d2830">Pre-contact</text><text x="260" y="446" font-size="17" font-weight="700" fill="#1d2830">state replay</text>
+<text class="mf" x="260" y="488" font-size="15" fill="#1d2830"><tspan class="mx">μ</tspan><tspan > = (1 − </tspan><tspan class="mx">β</tspan><tspan >) </tspan><tspan class="mx">μ</tspan><tspan dy="4.50" font-size="0.72em">0</tspan><tspan dy="-4.50"> + </tspan><tspan class="mx">β</tspan><tspan > </tspan><tspan class="mx">μ</tspan><tspan dy="4.50" font-size="0.72em">ℬ</tspan></text>
+<text x="475" y="410" font-size="13" font-weight="400" fill="#75828c" text-anchor="middle">Default start</text>
+<text id="m-replayed" x="579" y="410" font-size="13" font-weight="700" fill="#a8645b" text-anchor="middle">Replayed start</text>
+<image id="m-i10" href="static/method/m10.webp" x="460" y="410" width="160" height="100" preserveAspectRatio="xMidYMid meet"/>
+<path id="m-replay-a" d="M526,424 L533,447" fill="none" stroke="#4a5560" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#m-arr)"/>
+<g id="m-buf"><rect id="m-c0" x="692" y="414" width="90" height="64" rx="4" fill="#ebe6dc" stroke="#c9c2b5"/><rect id="m-c1" x="686" y="420" width="90" height="64" rx="4" fill="#f2eee6" stroke="#c9c2b5"/><g id="m-c2"><rect x="680" y="426" width="90" height="64" rx="4" fill="#fff" stroke="#b9b2a5"/><image id="" href="static/method/m11.webp" x="702" y="429" width="47" height="58" preserveAspectRatio="xMidYMid meet"/></g></g>
+<text x="800" y="448" font-size="17" font-weight="700" fill="#1d2830">Replay</text><text x="800" y="470" font-size="17" font-weight="700" fill="#1d2830">buffer</text>
+</g>
+<g id="m-gate">
+<path id="m-p-force" d="M1335,376 V572 H746" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/>
+<text x="1328" y="560" font-size="14" font-weight="400" fill="#4f5d68" text-anchor="end">Fingertip forces</text>
+<rect id="m-gate-glow" x="544" y="544" width="205" height="56" rx="28" fill="#f0a830" opacity="0"/>
+<rect id="m-gate-pill" x="550" y="550" width="193" height="44" rx="22" fill="#fff" stroke="#4a5560" stroke-width="1.6"/>
+<image id="" href="static/method/m12.webp" x="563" y="552" width="36" height="40" preserveAspectRatio="xMidYMid meet"/><text x="608" y="579" font-size="18" font-weight="700" fill="#1d2830">Contact gate</text>
+<path id="m-p-gate" d="M645,549 V528" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/>
+</g>
+<g id="m-qb"><path id="m-p-qb" d="M900,299 H1048" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><text class="mf" x="975" y="289" font-size="15" fill="#1d2830" text-anchor="middle"><tspan class="mx">q̄</tspan><tspan dy="4.50" font-size="0.72em">t</tspan><tspan dy="-4.50"> ⊕ </tspan><tspan class="mx" font-weight="700">b</tspan><tspan dy="4.50" font-size="0.72em">t</tspan></text></g>
+<g id="m-rs"><path id="m-p-reset" d="M902,430 H1230 V377" fill="none" stroke="#4a5560" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#m-arr)"/><text x="910" y="420" font-size="14" font-weight="400" fill="#4f5d68">Reset <tspan class="mx">μ</tspan></text><path id="m-p-states" d="M1285,376 V480 H904" fill="none" stroke="#4a5560" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#m-arr)"/><text x="910" y="470" font-size="14" font-weight="400" fill="#4f5d68">States</text></g>
+<g id="m-roll">
+<text x="1147" y="57" font-size="20" font-weight="700" fill="#1d2830" text-anchor="middle">Simulation rollout</text>
+<path id="m-p-r" d="M900,149 H987" fill="none" stroke="#4a5560" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#m-arr)"/><text class="mf" x="944" y="138" font-size="15" fill="#1d2830" text-anchor="middle"><tspan class="mx">r</tspan><tspan dy="4.50" font-size="0.72em">t</tspan></text>
+<rect id="m-policy" x="990" y="104" width="155" height="90" rx="8" fill="#f2eee6" stroke="#4f5a63" stroke-width="1.6"/>
+<text x="1067" y="144" font-size="17.5" font-weight="700" fill="#1d2830" text-anchor="middle">Residual policy</text><text class="mf" x="1067" y="171" font-size="17" fill="#1d2830" text-anchor="middle"><tspan class="mx">π</tspan><tspan dy="5.10" font-size="0.72em">θ</tspan></text>
+<path id="m-p-a" d="M1068,195 V279" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><text class="mf" x="1058" y="242" font-size="15" fill="#1d2830" text-anchor="end"><tspan class="mx">α</tspan><tspan > ⊙ </tspan><tspan class="mx">a</tspan><tspan dy="4.50" font-size="0.72em">t</tspan></text>
+<circle id="m-plus" cx="1068" cy="299" r="18" fill="#fff" stroke="#4f5a63" stroke-width="1.6"/><path d="M1060,299 H1076 M1068,291 V307" stroke="#1d2830" stroke-width="2"/>
+<path id="m-p-sim" d="M1087,299 H1177" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/>
+<text x="1180" y="212" font-size="18" font-weight="700" fill="#1d2830">Simulator</text>
+<rect id="m-sim" x="1180" y="224" width="180" height="150" rx="6" fill="#fff" stroke="#cfd6db" stroke-width="1.5"/><image id="" href="static/method/m13.webp" x="1212" y="234" width="117" height="130" preserveAspectRatio="xMidYMid meet"/>
+<path id="m-p-obs" d="M1285,222 V149 H1148" fill="none" stroke="#4a5560" stroke-width="1.6" marker-end="url(#m-arr)"/><text x="1215" y="138" font-size="14" font-weight="400" fill="#4f5d68" text-anchor="middle">Observation</text>
+</g>
+<g id="m-dots"></g>
+</svg>
+        </div>
+      </div>
+      <p class="method-cap" id="method-cap" aria-live="polite">HaMeR and MegaPose turn one video into a noisy hand–object reference, retargeted to the robot hand.</p>
+    </div>
+  </section>
+
+  <section id="idea" aria-labelledby="idea-h">
+    <div class="wrap">
+      <h2 id="idea-h">Trust the wrist before contact, the object after</h2>
+
+      <div class="demo" id="demo">
+        <div class="demo-stage">
+          <div class="demo-view">
+            <canvas id="scene3d" aria-label="3D demo: a Wuji robot hand approaches, grasps and lifts a mustard bottle while a translucent noisy reference hand and bottle are shown."></canvas>
+            <div class="phase-tag" id="phase-tag">Before contact</div>
+            <div class="lbl pip" id="lbl-cam"><img src="static/images/pip_rgb.webp" alt=""><span>Monocular video</span></div>
+            <span class="lbl ref" id="lbl-ref">Noisy reference</span>
+            <span class="lbl" id="lbl-robot">Robot hand</span>
+            <span class="lbl trend" id="lbl-trend">Smoothed object motion</span>
+            <div class="hint" aria-hidden="true">Drag to rotate, double-click to reset</div>
+            <div class="loading" aria-hidden="true">Loading the Wuji hand</div>
+          </div>
+          <div class="demo-panel">
+            <div class="panel-block">
+              <h4>Tactile contact gate <span class="gate-state" id="gate-state">Closed</span></h4>
+              <div class="forces" id="forces" aria-label="Fingertip contact forces">
+                <div class="f0-line" id="f0-line"><em>f₀ = 0.5 N</em></div>
+              </div>
+            </div>
+            <div class="panel-block">
+              <h4>Reward trust τ</h4>
+              <div class="trust" id="trust"></div>
+            </div>
+            <div class="panel-foot">
+              <p id="stage-reward">Reward pulls fingertips to the object</p>
+              <p>Wrist bias b<sub>t</sub> absorbed <b id="bias-read">–</b></p>
+            </div>
+          </div>
+        </div>
+        <div class="demo-controls">
+          <div class="timeline">
+            <button class="play" id="play" aria-label="Pause">
+              <svg id="play-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+            </button>
+            <div class="scrub">
+              <div class="scrub-bg" aria-hidden="true"><div class="pre" id="scrub-pre"></div><div class="post"></div></div>
+              <input type="range" id="t" min="0" max="1000" value="0" aria-label="Time in the episode">
+              <i class="gate-tick" id="gate-tick" aria-hidden="true"></i>
+              <div class="scrub-labels" aria-hidden="true"><span>Approach</span><span class="mid" id="lbl-contact">Gate opens</span><span>Lift and carry</span></div>
+            </div>
+          </div>
+          <div class="knobs">
+            <div class="knob">
+              <label for="cm">Hand offset along the ray <output id="cm-out">4 cm</output></label>
+              <input type="range" id="cm" min="0" max="8" step="0.5" value="4">
+            </div>
+            <div class="knob">
+              <label for="dm">Finger and object noise <output id="dm-out">Medium</output></label>
+              <input type="range" id="dm" min="0" max="2" step="1" value="1">
+            </div>
+            <label class="switch"><input type="checkbox" id="bias" checked> Bias correction</label>
+          </div>
+        </div>
+      </div>
+      <p class="note">Wuji hand from its official model; the grasp is drawn kinematically for illustration and the hand offset is drawn at twice its size. Gate rule, f₀ and τ follow the paper.</p>
+    </div>
+  </section>
+
+  <section id="qualitative" aria-labelledby="qual-h">
+    <div class="wrap">
+      <h2 id="qual-h">One noisy video, three robot hands</h2>
+      <div class="rollout" id="rollout">
+        <div class="seg chips" role="group" aria-label="Object" id="seq-buttons"></div>
+        <div class="rollout-scroll">
+          <div class="rollout-inner">
+            <div class="rollout-labels" aria-hidden="true"><span>Input video</span><span class="ref">Noisy reference</span><span class="ours">Wuji</span><span class="ours">XHand</span><span class="ours">Inspire</span></div>
+            <div class="rollout-frame">
+              <video id="rollout-video" muted playsinline preload="none" poster="static/videos/seq_0.jpg" aria-label="Mustard bottle: input video, noisy reference, and the Wuji, XHand and Inspire hands"></video>
+              <div class="rollout-tags" aria-hidden="true"><span class="t-in">Input video</span><span class="t-ref">Noisy reference</span><span class="t-w">Wuji</span><span class="t-x">XHand</span><span class="t-i">Inspire</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Successful DexYCB rollouts in simulation, at half speed. Each hand&rsquo;s policy is trained to follow the same noisy reference.</p>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-h">
+    <div class="wrap">
+      <h2 id="results-h">Results</h2>
+      <div class="facts">
+        <div><b>82.2%</b><span>DexYCB success from monocular references</span></div>
+        <div><b>31.5 min</b><span>to train one policy on one RTX 4090</span></div>
+        <div><b>76 / 100</b><span>real-world trials succeed</span></div>
+      </div>
+
+      <div class="chart-head">
+        <h3>Task success</h3>
+        <div class="seg" role="group" aria-label="Dataset">
+          <button type="button" data-ds="dexycb" aria-pressed="true">DexYCB (45)</button>
+          <button type="button" data-ds="taco" aria-pressed="false">TACO (30)</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-main"></div>
+      <p class="caption">Success (%) under the C2Dex criterion. RGB-video rows are reported by C2Dex. Robot hands differ across rows.</p>
+      <details class="table-view"><summary>Show as a table</summary><div id="table-main"></div></details>
+
+      <div class="two-col" style="margin-top:56px">
+        <div>
+          <div class="chart-head"><h3>Robust as reference quality drops</h3></div>
+          <div class="seg chips" role="group" aria-label="ACE-Data-0 task" id="ace-tasks" style="margin-bottom:12px"></div>
+          <div class="chart" id="chart-ace"></div>
+          <p class="caption">ACE-Data-0, Wuji, 128 replicas. K = camera views used for the hand reference; K1 is monocular.</p>
+          <details class="table-view"><summary>Show as a table</summary><div id="table-ace"></div></details>
+        </div>
+        <div>
+          <div class="chart-head"><h3>Ablation (DexYCB, Wuji)</h3></div>
+          <div class="chart" id="chart-abl"></div>
+          <div class="chart-head" style="margin-top:36px"><h3>Training time per task</h3></div>
+          <div class="chart" id="chart-time"></div>
+          <p class="caption">Hours per task on one RTX 4090.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:56px">What goes wrong in the reference</h3>
+      <a href="static/images/noise_analysis.webp" class="zoom"><img src="static/images/noise_analysis.webp" width="2063" height="570" loading="lazy" alt="Success by reference error level; hand offset along and across the viewing ray; object velocity errors before and after smoothing."></a>
+      <p class="caption">The hand offset lies along the viewing ray (3.7 vs 0.6 cm before contact), and smoothing the object's motion cuts the velocity error. DexYCB medians.</p>
+      <a href="static/images/teaser.webp" class="zoom teaser" style="margin-top:28px"><img src="static/images/teaser.webp" width="2400" height="1047" loading="lazy" alt="Overview figure: noisy reference before and after contact, common-mode and differential-mode errors, and grasps by the Wuji, Inspire and XHand hands."></a>
+    </div>
+  </section>
+
+
+  <section id="real-world" aria-labelledby="real-h">
+    <div class="wrap">
+      <h2 id="real-h">Real world</h2>
+      <p class="lead">One GoPro video per task, a policy trained in simulation, run on a Tianji arm with a first-generation Wuji Hand: 76 of 100 trials succeed.</p>
+            <div class="clips two">
+        <figure class="clip rw"><video data-src="static/videos/rw_clean_shoes.mp4" poster="static/videos/rw_clean_shoes.jpg" muted loop playsinline preload="none" aria-label="Clean shoes: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Clean shoes</b><span class="succ" role="img" aria-label="9 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i></span><em>9/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_put_fruit_in_bag.mp4" poster="static/videos/rw_put_fruit_in_bag.jpg" muted loop playsinline preload="none" aria-label="Put fruit in bag: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Put fruit in bag</b><span class="succ" role="img" aria-label="9 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i></span><em>9/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_place_ball_in_basket.mp4" poster="static/videos/rw_place_ball_in_basket.jpg" muted loop playsinline preload="none" aria-label="Place ball in basket: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Place ball in basket</b><span class="succ" role="img" aria-label="9 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i></span><em>9/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_place_bowl_on_plate.mp4" poster="static/videos/rw_place_bowl_on_plate.jpg" muted loop playsinline preload="none" aria-label="Place bowl on plate: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Place bowl on plate</b><span class="succ" role="img" aria-label="9 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i></span><em>9/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_water_plants.mp4" poster="static/videos/rw_water_plants.jpg" muted loop playsinline preload="none" aria-label="Water plants: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Water plants</b><span class="succ" role="img" aria-label="8 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i></span><em>8/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_iron_clothes.mp4" poster="static/videos/rw_iron_clothes.jpg" muted loop playsinline preload="none" aria-label="Iron clothes: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Iron clothes</b><span class="succ" role="img" aria-label="8 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i></span><em>8/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_pour_water.mp4" poster="static/videos/rw_pour_water.jpg" muted loop playsinline preload="none" aria-label="Pour water: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Pour water</b><span class="succ" role="img" aria-label="7 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><em>7/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_fill_cup_from_dispenser.mp4" poster="static/videos/rw_fill_cup_from_dispenser.jpg" muted loop playsinline preload="none" aria-label="Fill cup from dispenser: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Fill cup from dispenser</b><span class="succ" role="img" aria-label="7 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><em>7/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_stack_blocks.mp4" poster="static/videos/rw_stack_blocks.jpg" muted loop playsinline preload="none" aria-label="Stack blocks: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Stack blocks</b><span class="succ" role="img" aria-label="5 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><em>5/10</em></figcaption></figure>
+        <figure class="clip rw"><video data-src="static/videos/rw_cut_tofu.mp4" poster="static/videos/rw_cut_tofu.jpg" muted loop playsinline preload="none" aria-label="Cut tofu: human video and robot execution"></video><span class="side l" aria-hidden="true">Human video</span><span class="side r" aria-hidden="true">Robot</span>
+          <figcaption><b>Cut tofu</b><span class="succ" role="img" aria-label="5 of 10 trials succeeded"><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i><i class="miss"></i></span><em>5/10</em></figcaption></figure>
+      </div>
+      <p class="caption">Each pair: the human video the policy learns from, and the robot running it.</p>
+    </div>
+  </section>
+
+  <section id="citation" aria-labelledby="cite-h">
+    <div class="wrap">
+      <h2 id="cite-h">Citation</h2>
+      <div class="bib">
+        <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@article{xu2026dextrust,
+  title   = {DexTrust: Learning Dexterous Manipulation from Noisy
+             Hand-Object Estimates in Monocular Videos},
+  author  = {Xu, Haoxuan and Liu, Yinghao and Zhao, Chengfeng and
+             Xu, Haoran and Sun, Yao and Pan, Liang and Liu, Yuan},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+      </div>
+      <details class="abstract">
+        <summary>Abstract</summary>
+        <p>Learning dexterous manipulation from human videos is important for scaling robot skills. A common approach estimates the hand and object poses from a monocular video and learns the task with reinforcement learning (RL) in simulation. However, the estimated poses are inevitably noisy, and residual errors can remain even after reference refinement. We observe that the reference errors that affect task success change at contact: an error of the whole hand slows down learning before contact, and an error of the fingers can break the grasp after contact. Based on this observation, we present DexTrust, a residual RL framework that decides which part of the reference to trust, and when. A tactile contact gate detects contact from fingertip forces. Before contact, the reward follows the hand–object distance in simulation, and after contact, it follows the motion of the reference object. DexTrust further corrects the bias of the reference online and restarts episodes from pre-contact states that the policy has reached. On DexYCB and TACO, DexTrust outperforms existing methods on three dexterous hands, and on ACE-Data-0 it remains robust as the reference quality decreases. It trains each policy in about half an hour on a single GPU.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">DexTrust project page. Fonts: Hanken Grotesk and Literata (SIL OFL). 3D rendering: three.js (MIT).</div>
+</footer>
+
+<script src="static/js/main.js"></script>
+<script src="static/js/method.js"></script>
+<script type="module" src="static/js/demo3d.js"></script>
+</body>
+</html>
